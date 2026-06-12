@@ -1,10 +1,12 @@
 # Hepsiburada Yapay Zeka Destekli Lojistik Anahat Optimizasyonu Yarışması
 
+- **Sitemize Bu Link Üzerinden Ulaşabilirsiniz :** https://4visionteknofest.netlify.app/
+
 ## Toplam Maliyet Sonucu
 
-* **Nihai Optimize Maliyet**: **10,466,267.10 TL** (11–17 Mayıs 2026 haftası)
-* **Referans Baseline Maliyeti**: **13,309,944.30 TL**
-* **Net Tasarruf**: **2,843,677.20 TL (%21.4)**
+- **Nihai Optimize Maliyet**: **10,466,267.10 TL** (11–17 Mayıs 2026 haftası)
+- **Referans Baseline Maliyeti**: **13,309,944.30 TL**
+- **Net Tasarruf**: **2,843,677.20 TL (%21.4)**
 
 > [!NOTE]
 > **Referans Baseline Tanımı**: Referans maliyet, tahmin edilen taleplere kiralık araç
@@ -16,7 +18,6 @@
 > filodur ve kapasiteyi kısmen karşılar; kalan talep (kiralık kapasite aşımı) zorunlu olarak
 > spot araçlarla tamamlanır. Örn. 53.536 desi talepte 1 Kiralık Tır (22.400) yetmez;
 > kalan ~31.136 desi için en ucuz Spot kombinasyonu (Tır + Kamyon) atanır.
-
 
 ---
 
@@ -44,14 +45,14 @@
 
 ### 1. Talep Tahmini — XGBoost (MLP Karşılaştırmalı)
 
-* **Eğitilen Modeller**: Zaman serisi ve yapısal özellikleri öğrenmek amacıyla
+- **Eğitilen Modeller**: Zaman serisi ve yapısal özellikleri öğrenmek amacıyla
   **XGBoost Regressor** ve **MLP Neural Network (Çok Katmanlı Algılayıcı)**
   modelleri ayrı ayrı eğitilmiş ve karşılaştırılmıştır.
 
-* **Validasyon Stratejisi**: Son 14 gün (27 Nisan – 10 Mayıs 2026) hold-out
+- **Validasyon Stratejisi**: Son 14 gün (27 Nisan – 10 Mayıs 2026) hold-out
   validasyon seti olarak ayrılmıştır.
 
-* **Model Seçimi**:
+- **Model Seçimi**:
   - Validasyon seti üzerinde 0'dan 1'e kadar 101 farklı karışım ağırlığı taranmıştır.
   - Optimal ağırlık araması sonucu **%100 XGBoost** seçilmiştir; MLP ağırlığı %0'dır.
   - Bu dürüstçe şöyle yorumlanmalıdır: MLP, bu veri seti ve özellik setinde
@@ -59,12 +60,12 @@
   - Nihai model saf XGBoost'tur; MLP kodu ve ağırlık araması şeffaflık
     amacıyla kodda korunmuştur.
 
-* **Performans Karşılaştırması** *(yalnızca gerçek talep > 0 olan koridor-günler)*:
+- **Performans Karşılaştırması** _(yalnızca gerçek talep > 0 olan koridor-günler)_:
 
-  | Model | MAE (desi) | MAPE* |
-  |-------|-----------|------|
-  | Naive Baseline (son 4 aynı-gün ortalaması) | 4,564 | ~791% |
-  | XGBoost (seçilen model) | **4,097** | **640.65%** |
+  | Model                                      | MAE (desi) | MAPE\*      |
+  | ------------------------------------------ | ---------- | ----------- |
+  | Naive Baseline (son 4 aynı-gün ortalaması) | 4,564      | ~791%       |
+  | XGBoost (seçilen model)                    | **4,097**  | **640.65%** |
 
   > \* MAPE, yalnızca gerçek talep > 0 olan koridor-günler üzerinden hesaplanmıştır.
   > Sporadik sıfır talep gözlemlerinde MAPE birer bolan hatadan dolayı şişmektedir;
@@ -73,7 +74,7 @@
 
 ### 2. Spot Araç Optimizasyonu — Branch-and-Bound (Kesin Çözücü)
 
-* **Ayrıştırılabilirlik (Separability)**:
+- **Ayrıştırılabilirlik (Separability)**:
   - Yarışma kurallarına göre bu fazda konsolidasyon (yük birleştirme) kapsam dışındadır.
   - Bu durum, her koridor × gün çiftinin kendi içinde bağımsız olarak çözülebileceğini gösterir.
   - Yaklaşık sonuç veren ve global optimum garantisi sunmayan Genetik Algoritma (GA)
@@ -86,11 +87,13 @@
 ## Kurulum ve Çalıştırma
 
 ### 1. Kütüphaneleri Yükleme
+
 ```bash
 pip install -r requirements.txt
 ```
 
 ### 2. Pipeline'ı Çalıştırma
+
 ```bash
 # Veriyi oku ve temizle
 python 1_veri_hazirlik.py
@@ -103,6 +106,7 @@ python 3_optimizasyon.py
 ```
 
 ### 3. Dashboard'u Görüntüleme
+
 `index.html` dosyasına çift tıklayarak tarayıcıda açın.
 Python kurulumu veya sunucu gerekmez — tüm veriler HTML içine gömülüdür.
 
@@ -110,9 +114,9 @@ Python kurulumu veya sunucu gerekmez — tüm veriler HTML içine gömülüdür.
 
 ## Teslim Kalemleri
 
-| Dosya | İçerik |
-|-------|--------|
-| `outputs/tahmin_11_17_mayis.xlsx` | 11-17 Mayıs haftası günlük koridor bazlı desi tahminleri |
+| Dosya                                    | İçerik                                                                             |
+| ---------------------------------------- | ---------------------------------------------------------------------------------- |
+| `outputs/tahmin_11_17_mayis.xlsx`        | 11-17 Mayıs haftası günlük koridor bazlı desi tahminleri                           |
 | `outputs/arac_planlama_11_17_mayis.xlsx` | Hangi gün, hangi hatta, hangi tip araçtan kaç adet atandığı ve maliyet kırılımları |
-| `TOPLAM_MALIYET.txt` | Kodlar tarafından otomatik güncellenen nihai toplam maliyet |
-| `index.html` | Tüm sonuçları görselleştiren interaktif standalone dashboard |
+| `TOPLAM_MALIYET.txt`                     | Kodlar tarafından otomatik güncellenen nihai toplam maliyet                        |
+| `index.html`                             | Tüm sonuçları görselleştiren interaktif standalone dashboard                       |
